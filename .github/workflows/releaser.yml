@@ -96,9 +96,9 @@ jobs:
           echo "Selected command: $cmd"
 
       - name: Run releaser
-        uses: bombfork/releaser@fad6934e39700641c308751bfb01fce16727bf1b # v0.14.1
+        uses: bombfork/releaser@89828b29eb437874d1ff42f0de3c099503a20e9b # v0.15.0
         with:
-          version: v0.14.1
+          version: v0.15.0
           command: ${{ steps.mode.outputs.command }} ${{ inputs.dry_run && '--dry-run' || '' }}
           app-id: ${{ vars.RELEASER_APP_ID }}
           app-installation-id: ${{ vars.RELEASER_APP_INSTALLATION_ID }}
