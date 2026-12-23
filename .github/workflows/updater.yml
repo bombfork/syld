@@ -1,0 +1,74 @@
+name: updater
+
+# Written by "updater generate" as a starting point: this file is yours.
+# Change the schedule, add steps after the action to announce what it did.
+# updater keeps the actions pinned here up to date, its own included.
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Show what would be done without writing to GitHub'
+        type: boolean
+        default: false
+  schedule:
+    - cron: '0 0 * * 6'
+  # Rebuilds the other updater pull requests when a dependency update lands,
+  # which they need where pull requests must be up to date to be merged.
+  # Remove this trigger and the condition of the job if that is not the case.
+  push:
+    branches: ["main"]
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+# updater authenticates as a GitHub App, not with the workflow token.
+permissions:
+  contents: read
+
+env:
+  MISE_EXPERIMENTAL: true
+
+jobs:
+  update:
+    # A push only counts when one of its commits is a dependency update:
+    # push triggers cannot filter on commit messages. In the JSON form of
+    # the messages, each one starts right after a double quote.
+    if: >-
+      ${{ github.event_name != 'push' ||
+          contains(toJSON(github.event.commits.*.message), '"deps(') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      # updater drives the tools mise installs: cargo, and cargo-edit, which
+      # the major updates of crates require.
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5
+      - uses: bombfork/updater@8953b63dd21636b05a4c6f349048725d7cbb99e0 # v0.8.0
+        id: updater
+        with:
+          version: v0.8.0
+          app-id: ${{ vars.MAINTENANCE_APP_ID }}
+          app-installation-id: ${{ vars.MAINTENANCE_APP_INST_ID }}
+          app-private-key: ${{ secrets.MAINTENANCE_APP_PEM }}
+          dry-run: ${{ inputs.dry_run || false }}
+      - name: Notify on failure
+        if: failure()
+        uses: appleboy/discord-action@v1.2.0
+        with:
+          webhook_url: ${{ secrets.DISCORD_TECH_WEBHOOK }}
+          message: |
+            The updater workflow failed.
+            Please check the logs for more details
+            - **Workflow**: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      # opened holds the pull requests opened by this run, one URL per line,
+      # and is empty when there is none.
+      - name: Notify on Discord
+        if: steps.updater.outputs.opened != ''
+        uses: appleboy/discord-action@v1.2.0
+        with:
+          webhook_url: ${{ secrets.DISCORD_TECH_WEBHOOK }}
+          message: |
+            New pull requests have been created to update dependencies:
+            ${{ steps.updater.outputs.opened }}
