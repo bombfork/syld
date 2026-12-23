@@ -45,10 +45,10 @@ jobs:
       # updater drives the tools mise installs: cargo, and cargo-edit, which
       # the major updates of crates require.
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5
-      - uses: bombfork/updater@8953b63dd21636b05a4c6f349048725d7cbb99e0 # v0.8.0
+      - uses: bombfork/updater@a104fedaa17e978dfb6251c0055a5956fa3bb59d # v0.8.2
         id: updater
         with:
-          version: v0.8.0
+          version: v0.8.2
           app-id: ${{ vars.MAINTENANCE_APP_ID }}
           app-installation-id: ${{ vars.MAINTENANCE_APP_INST_ID }}
           app-private-key: ${{ secrets.MAINTENANCE_APP_PEM }}
