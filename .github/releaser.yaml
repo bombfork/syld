@@ -25,6 +25,9 @@ adapter:
         regex: '^version = "(.*)"$'
       - path: Cargo.lock
         regex: 'name = "syld"\nversion = "(.*)"'
+commit:
+  conventions:
+    deps: patch
 release:
   default_branch: main
   auth:
