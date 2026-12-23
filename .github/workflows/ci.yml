@@ -20,7 +20,7 @@ jobs:
           HASH=$(grep -n 'name = "syld"' Cargo.lock | head -1 | cut -d: -f1 | xargs -I{} expr {} + 1 | xargs -I{} sed '{}d' Cargo.lock | sha256sum | cut -d' ' -f1)
           echo "cargo-lock-hash=$HASH" >> "$GITHUB_OUTPUT"
       - uses: jdx/mise-action@v2
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: |
             ~/.cargo
@@ -40,7 +40,7 @@ jobs:
           HASH=$(grep -n 'name = "syld"' Cargo.lock | head -1 | cut -d: -f1 | xargs -I{} expr {} + 1 | xargs -I{} sed '{}d' Cargo.lock | sha256sum | cut -d' ' -f1)
           echo "cargo-lock-hash=$HASH" >> "$GITHUB_OUTPUT"
       - uses: jdx/mise-action@v2
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: |
             ~/.cargo
