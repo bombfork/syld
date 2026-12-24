@@ -19,7 +19,7 @@ jobs:
           # Hash Cargo.lock excluding the syld package version line for stable caching
           HASH=$(grep -n 'name = "syld"' Cargo.lock | head -1 | cut -d: -f1 | xargs -I{} expr {} + 1 | xargs -I{} sed '{}d' Cargo.lock | sha256sum | cut -d' ' -f1)
           echo "cargo-lock-hash=$HASH" >> "$GITHUB_OUTPUT"
-      - uses: jdx/mise-action@v2
+      - uses: jdx/mise-action@v5
       - uses: actions/cache@v6
         with:
           path: |
@@ -39,7 +39,7 @@ jobs:
         run: |
           HASH=$(grep -n 'name = "syld"' Cargo.lock | head -1 | cut -d: -f1 | xargs -I{} expr {} + 1 | xargs -I{} sed '{}d' Cargo.lock | sha256sum | cut -d' ' -f1)
           echo "cargo-lock-hash=$HASH" >> "$GITHUB_OUTPUT"
-      - uses: jdx/mise-action@v2
+      - uses: jdx/mise-action@v5
       - uses: actions/cache@v6
         with:
           path: |
