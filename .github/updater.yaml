@@ -1,0 +1,25 @@
+# Configuration of updater: https://github.com/bombfork/updater
+#
+# updater keeps the instances listed here up to date. An instance it detects
+# that is not listed is left alone until it is added.
+#
+# Per instance:
+#   disabled: true          leave the instance alone
+#   pin: [name, ...]        dependencies that are never updated
+#   no_major: [name, ...]   dependencies for which no major update is proposed
+#   post_update: command    replaces what the packager runs after an update
+#   minimum_age: 1d         only move to versions released at least that long
+#                           ago, in days (d) or hours (h); for now on actions
+#                           instances only
+#   no_minimum_age: [pattern, ...]
+#                           dependencies updated without that delay: a name,
+#                           or a pattern such as owner/*
+instances:
+  actions:
+    # A release is only taken once it has been out for a day. bombfork's own
+    # actions are taken at once.
+    minimum_age: 1d
+    no_minimum_age:
+      - bombfork/*
+  cargo: {}
+  releaser: {}
