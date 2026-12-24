@@ -1,7 +1,7 @@
 name: updater
 
 # Written by "updater generate" as a starting point: this file is yours.
-# Change the schedule, add steps after the action to announce what it did.
+# Change the schedule, or what the last steps announce.
 # updater keeps the actions pinned here up to date, its own included.
 
 on:
@@ -53,22 +53,32 @@ jobs:
           app-installation-id: ${{ vars.MAINTENANCE_APP_INST_ID }}
           app-private-key: ${{ secrets.MAINTENANCE_APP_PEM }}
           dry-run: ${{ inputs.dry_run || false }}
-      - name: Notify on failure
-        if: failure()
-        uses: appleboy/discord-action@v1.2.0
+      # steps.updater.outputs.opened holds the pull requests opened by this
+      # run, one URL per line, and is empty when there is none.
+
+      # notifier announces what updater did, after it: nothing about the
+      # announcements keeps updater from running.
+      - name: Announce the pull requests opened
+        if: ${{ steps.updater.outputs.opened != '' }}
+        # The pull requests are open: an announcement that did not get
+        # through, or a secret that is not set, does not make the run a
+        # failure. The step still shows as failed in the run.
+        continue-on-error: true
+        uses: bombfork/notifier@3c74a892494ad8b7d9d3d494ee2816f91cf8c441 # v0.1.0
         with:
-          webhook_url: ${{ secrets.DISCORD_TECH_WEBHOOK }}
-          message: |
-            The updater workflow failed.
-            Please check the logs for more details
-            - **Workflow**: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-      # opened holds the pull requests opened by this run, one URL per line,
-      # and is empty when there is none.
-      - name: Notify on Discord
-        if: steps.updater.outputs.opened != ''
-        uses: appleboy/discord-action@v1.2.0
+          version: v0.1.0
+          channels: discord
+          discord-webhook-url: ${{ secrets.DISCORD_TECH_WEBHOOK }}
+          status: info
+          title: Dependency updates for ${{ github.repository }}
+          message: ${{ steps.updater.outputs.opened }}
+      - name: Announce a failure
+        if: ${{ failure() }}
+        uses: bombfork/notifier@3c74a892494ad8b7d9d3d494ee2816f91cf8c441 # v0.1.0
         with:
-          webhook_url: ${{ secrets.DISCORD_TECH_WEBHOOK }}
-          message: |
-            New pull requests have been created to update dependencies:
-            ${{ steps.updater.outputs.opened }}
+          version: v0.1.0
+          channels: discord
+          discord-webhook-url: ${{ secrets.DISCORD_TECH_WEBHOOK }}
+          status: failure
+          title: updater failed in ${{ github.repository }}
+          url: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
