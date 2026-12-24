@@ -96,10 +96,40 @@ jobs:
           echo "Selected command: $cmd"
 
       - name: Run releaser
-        uses: bombfork/releaser@b917898220914659a3a06d36a1713a152fb00a06 # v0.16.0
+        id: releaser
+        uses: bombfork/releaser@f498e4763345ce283d7f5a8caa8125f4a90094f9 # v0.17.0
         with:
-          version: v0.16.0
+          version: v0.17.0
           command: ${{ steps.mode.outputs.command }} ${{ inputs.dry_run && '--dry-run' || '' }}
           app-id: ${{ vars.MAINTENANCE_APP_ID }}
           app-installation-id: ${{ vars.MAINTENANCE_APP_INST_ID }}
           app-private-key: ${{ secrets.MAINTENANCE_APP_PEM }}
+
+      # notifier (https://github.com/bombfork/notifier) announces what
+      # releaser did, after it: nothing about the announcements keeps a
+      # release from being prepared or published. Set by the notify block
+      # of the releaser configuration.
+      - name: Announce the release
+        if: ${{ steps.releaser.outputs.published == 'true' }}
+        # The release is out: an announcement that did not get through, or
+        # a secret that is not set, does not make the run a failure. The
+        # step still shows as failed in the run.
+        continue-on-error: true
+        uses: bombfork/notifier@3c74a892494ad8b7d9d3d494ee2816f91cf8c441 # v0.1.0
+        with:
+          version: v0.1.0
+          channels: discord
+          discord-webhook-url: ${{ secrets.DISCORD_TECH_WEBHOOK }}
+          status: success
+          title: ${{ github.repository }} ${{ steps.releaser.outputs.tag }} is released
+          url: ${{ steps.releaser.outputs.release-url }}
+      - name: Announce a failure
+        if: ${{ failure() && !inputs.dry_run }}
+        uses: bombfork/notifier@3c74a892494ad8b7d9d3d494ee2816f91cf8c441 # v0.1.0
+        with:
+          version: v0.1.0
+          channels: discord
+          discord-webhook-url: ${{ secrets.DISCORD_TECH_WEBHOOK }}
+          status: failure
+          title: releaser failed in ${{ github.repository }}
+          url: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
