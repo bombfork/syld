@@ -29,6 +29,6 @@ rand = "0.10.4"
 
 [dev-dependencies]
 assert_cmd = "2.2.2"
-jsonschema = "0.63"
+jsonschema = "0.67"
 predicates = "3.1.4"
 tempfile = "3.27.0"
