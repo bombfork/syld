@@ -97,9 +97,9 @@ jobs:
 
       - name: Run releaser
         id: releaser
-        uses: bombfork/releaser@f498e4763345ce283d7f5a8caa8125f4a90094f9 # v0.17.0
+        uses: bombfork/releaser@b64e87405bff10ffcb719c819a8ce0d284abe877 # v0.17.2
         with:
-          version: v0.17.0
+          version: v0.17.2
           command: ${{ steps.mode.outputs.command }} ${{ inputs.dry_run && '--dry-run' || '' }}
           app-id: ${{ vars.MAINTENANCE_APP_ID }}
           app-installation-id: ${{ vars.MAINTENANCE_APP_INST_ID }}
