@@ -3,7 +3,7 @@ rust = "stable"
 "cargo:cargo-binstall" = "latest"
 "cargo:cargo-edit" = "latest"
 "cargo:cargo-llvm-cov" = "latest"
-hk = "latest"
+hk = "2.18.0"
 pkl = "latest"
 "github:bombfork/releaser" = "latest"
 
