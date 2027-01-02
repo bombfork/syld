@@ -32,12 +32,14 @@ env:
 
 jobs:
   update:
-    # A push only counts when one of its commits is a dependency update:
-    # push triggers cannot filter on commit messages. In the JSON form of
+    # A push only counts when one of its commits can be a dependency
+    # update, of type deps, or ci for what only the workflows use: push
+    # triggers cannot filter on commit messages. In the JSON form of
     # the messages, each one starts right after a double quote.
     if: >-
       ${{ github.event_name != 'push' ||
-          contains(toJSON(github.event.commits.*.message), '"deps(') }}
+          contains(toJSON(github.event.commits.*.message), '"deps(') ||
+          contains(toJSON(github.event.commits.*.message), '"ci(') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
